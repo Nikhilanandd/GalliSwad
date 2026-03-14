@@ -1,0 +1,39 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    container_name: galliswad-api
+    env_file:
+      - .env
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    volumes:
+      - .:/app
+      - media_data:/app/media
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+      - redis
+
+  db:
+    image: postgis/postgis:16-3.4
+    container_name: galliswad-db
+    environment:
+      POSTGRES_DB: galliswad
+      POSTGRES_USER: galliswad
+      POSTGRES_PASSWORD: galliswad
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    container_name: galliswad-redis
+    ports:
+      - "6379:6379"
+
+volumes:
+  postgres_data:
+  media_data:
