@@ -47,6 +47,38 @@ docker compose exec api python -m app.db.seed
 
 5. Open docs at `http://localhost:8000/docs`.
 
+## Local dev with uv
+
+1. Install dependencies:
+
+```bash
+uv sync
+```
+
+2. Start local infra services:
+
+```bash
+docker compose up -d db redis
+```
+
+3. Run migrations:
+
+```bash
+PYTHONPATH=. uv run alembic -c alembic.ini upgrade head
+```
+
+4. Seed sample data:
+
+```bash
+PYTHONPATH=. uv run python -m app.db.seed
+```
+
+5. Run API locally:
+
+```bash
+PYTHONPATH=. uv run uvicorn app.main:app --app-dir . --reload
+```
+
 ## Main API groups
 
 - `POST /api/v1/auth/register`
